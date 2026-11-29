@@ -28,7 +28,8 @@ function renderState(next) {
   $('#sequence-label').textContent = next.mode === 'chain' ? 'Secuencia guiada · 7 núcleos' : 'Fisión individual';
   const [title, text] = observations[next.mode][next.stage] || observations[next.mode].split;
   $('#observation-title').textContent = title;
-  $('#observation-text').textContent = userPaused ? 'La secuencia está en pausa. Pulsa «Reanudar» para seguir observando.' : text;
+  const observation = userPaused ? 'La secuencia está en pausa. Pulsa «Reanudar» para seguir observando.' : text;
+  if ($('#observation-text').textContent !== observation) $('#observation-text').textContent = observation;
   if (next.count > lastCount) audio.play();
   lastCount = next.count;
   const step = next.elapsed < 1.25 ? 0 : next.elapsed < 1.9 ? 1 : 2;
@@ -65,6 +66,7 @@ function launch() {
 }
 function stopAR() {
   ar?.stop(); ar = null; ready = false; markerVisible = false; aimed = false;
+  userPaused = false; lastCount = 0;
   $('#ar-container').hidden = true; $('#scene').hidden = false;
   $('#tracking').hidden = true; $('#stage').classList.remove('ar-mode');
   $('#reticle').classList.remove('aimed');
@@ -150,7 +152,9 @@ $('#pause').onclick = () => {
   renderState(state);
 };
 $('#sound').onclick = async () => {
+  $('#sound').disabled = true;
   const enabled = await audio.toggle();
+  $('#sound').disabled = false;
   $('#sound').setAttribute('aria-pressed', enabled);
   $('#sound').setAttribute('aria-label', enabled ? 'Desactivar sonidos' : 'Activar sonidos');
   $('#sound').title = enabled ? 'Desactivar sonidos' : 'Activar sonidos';

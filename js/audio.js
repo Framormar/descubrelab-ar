@@ -3,14 +3,23 @@ export class LabAudio {
   async toggle() {
     this.unavailable = false;
     this.enabled = !this.enabled;
+    let timer;
     if (this.enabled) {
       try {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (!AudioContext) throw new Error('Audio no disponible');
         this.context ??= new AudioContext();
-        await this.context.resume();
+        await Promise.race([
+          this.context.resume(),
+          new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Audio no disponible')), 2000); })
+        ]);
+        if (this.context.state !== 'running') throw new Error('Audio suspendido');
         this.play();
-      } catch { this.enabled = false; this.unavailable = true; }
+      } catch {
+        this.enabled = false; this.unavailable = true;
+        this.context?.close().catch(() => {});
+        this.context = undefined;
+      } finally { clearTimeout(timer); }
     }
     return this.enabled;
   }
