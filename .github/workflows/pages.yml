@@ -19,7 +19,18 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:browser
+      - run: xvfb-run --auto-servernum npm run test:browser
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MOZ_WEBRENDER: '1'
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-test-diagnostics
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 7
       - run: npm run build
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request'

@@ -56,4 +56,6 @@ npm run build
 
 En Linux se puede usar `npx playwright install --with-deps chromium firefox webkit`.
 
+El runner de GitHub no ofrece una pantalla física. El flujo usa Xvfb y renderizado por software para Firefox con ventana: el modo headless de Firefox en ese entorno no creó un contexto WebGL. Las comprobaciones no se omiten; se ejecutan dentro de una pantalla virtual. Si fallan, el flujo guarda trazas y capturas durante siete días. Referencia: <https://playwright.dev/docs/ci#running-headed>.
+
 El flujo del repositorio conserva el resultado de cada ejecución y solo permite el despliegue después de superar las comprobaciones: <https://github.com/Framormar/descubrelab-ar/actions>.
