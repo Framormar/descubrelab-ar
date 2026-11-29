@@ -3,7 +3,7 @@ import { ARClient } from './ar-client.js';
 import { LabAudio } from './audio.js';
 import { Quiz } from './quiz.js';
 import { observations, scienceHTML } from './education.js';
-import { GameController } from './game.js';
+import { GameController } from './game.js?v=3.0.0';
 
 const $ = selector => document.querySelector(selector);
 const audio = new LabAudio();

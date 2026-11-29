@@ -20,15 +20,19 @@ Sitio estático sin backend, cuentas, analítica, APIs de pago ni claves. `npm r
 | `js/game-scene.js` | Núcleos que se acercan, mira, proyectiles, impactos, orientación y recursos GPU |
 | `js/game.js` | Cámara del juego, controles, pantalla completa, ayuda, resultados y cancelación |
 
-## Juego AR principal
+## Supervivencia AR 360°
 
-La versión 2 abre con «Jugar en AR». Usa vídeo de cámara y un renderizador Three.js transparente en una vista fija de pantalla completa disponible (`100dvh`). Los objetivos se generan delante de la orientación actual y se acercan al observador. El disparo usa el eje central de la cámara para comprobar si alcanza un núcleo; el neutrón viaja visualmente antes de la fragmentación. La velocidad, distancias, puntos y distribución son decisiones de videojuego, sin significado físico.
+La versión 3 mantiene el mundo de objetivos en un círculo de 360° alrededor del origen virtual, con una pequeña variación de altura. Las posiciones no se generan en función de la cámara. El primer objetivo aparece de frente para explicar la mira. Después se sortean ángulo, tipo y altura. La cadencia aumenta gradualmente, con un límite de doce objetivos activos para proteger el rendimiento.
 
-La orientación se solicita desde una pulsación donde el navegador lo requiere. Se calibra la rotación inicial y se corrige la orientación de pantalla. El arrastre funciona como alternativa y como ajuste adicional. El juego no usa el vídeo para reconocer superficies, no hace seguimiento de posición y no debe presentarse como WebXR de seis grados de libertad. El modo HIRO conserva su función de anclaje en el laboratorio.
+En AR, el arrastre está desactivado inicialmente. Se conecta el evento de orientación durante la acción de inicio y se solicita permiso donde el navegador lo exige. La partida no avanza hasta recibir datos válidos. La pantalla de movimiento permite solicitar permiso de nuevo, recalibrar o elegir expresamente el control táctil si no hay sensores. Un cuaternión relativo a la orientación inicial actualiza la cámara; se corrige el giro de pantalla. Es seguimiento de rotación, no de posición o superficies.
 
-Se solicita pantalla completa dentro de la acción del usuario. La denegación no impide jugar: el contenedor sigue ocupando el área disponible en vertical u horizontal. Los controles respetan los márgenes seguros. Pausar o abrir ayuda detiene la oleada y vuelve inertes los controles del fondo. Las pestañas ocultas exigen reanudar manualmente.
+El juego no termina por alcanzar una cantidad de objetivos: termina exactamente al tercer impacto recibido. El modelo guarda únicamente los objetivos activos en un Map; resolver un objetivo lo retira, evita duplicar puntos y no aumenta un historial permanente. Se mantienen puntuación, precisión y tiempo hasta el último impacto.
 
-La cámara se detiene en salida, error o `pagehide`. Cada inicio tiene un identificador de sesión: si una petición de cámara se resuelve después de cancelar, las nuevas pistas se cierran inmediatamente. El renderizador y el contexto WebGL se liberan al salir, junto con los eventos de orientación y arrastre.
+Los tipos estándar, grande y rápido tienen escalas, radios de colisión, tiempos de aproximación y puntos distintos. Todos son parámetros editoriales de videojuego. Cada fisión crea tres neutrones libres. Uno sigue radialmente hacia fuera, para poder alcanzar un núcleo situado detrás del original; los otros dos se abren a los lados. Los de un grande recorren más distancia. Las colisiones se comprueban como segmento contra esfera en cada fotograma, sin depender de que el objetivo sea visible, y pueden provocar nuevas fisiones.
+
+Los objetos retirados se eliminan después del breve efecto de fragmentación. Las geometrías y materiales se comparten y los buffers de cada instancia se liberan. Los objetivos fuera de vista se descartan del renderizado, pero siguen moviéndose y participando en las colisiones. El radar se actualiza a una frecuencia limitada e indica amenazas relativas a la dirección actual de la cámara.
+
+Se conservan pantalla completa, alternativa CSS de área completa disponible, pausa al ocultar la pestaña, cierre de cámara y cancelación mediante identificadores de sesión. La petición de pantalla completa se serializa para evitar solicitudes solapadas al cambiar rápidamente de cámara a entrenamiento.
 
 ## Laboratorio: un motor, dos vistas
 

@@ -27,8 +27,8 @@ test('Juego 3D: disparo con impacto, pausa, reinicio y salida',async({page})=>{
   await expect(page.locator('#game-shots')).toHaveText('1');
   await page.locator('#game-pause').click();
   await expect(page.locator('#game-paused')).toBeVisible();
-  const wave=await page.locator('#game-wave').textContent();await page.waitForTimeout(600);
-  expect(await page.locator('#game-wave').textContent()).toBe(wave);
+  const time=await page.locator('#game-time').textContent();await page.waitForTimeout(600);
+  expect(await page.locator('#game-time').textContent()).toBe(time);
   await expect(page.locator('#game-fire')).toBeDisabled();
   await page.locator('#game-retry').click();
   await expect(page.locator('#game-hits')).toHaveText('0');
@@ -77,13 +77,13 @@ test('Cámara denegada: se puede entrar al mismo juego sin cámara',async({page}
   await expect(page.locator('#game-reticle')).toHaveClass(/locked/);
   await page.locator('#game-fire').click();await expect(page.locator('#game-hits')).toHaveText('1');
 });
-test('La misión finaliza, muestra resultados y permite ir a la evaluación',async({page,browserName})=>{
-  test.skip(browserName!=='chromium','Recorrido completo sin disparar verificado una vez en Chromium.');
+test('Tres impactos terminan la supervivencia y permiten ir a la evaluación',async({page,browserName})=>{
+  test.skip(browserName!=='chromium','Recorrido completo verificado una vez en Chromium.');
   test.setTimeout(75000);
   await training(page);
   await expect(page.locator('#game-results')).toBeVisible({timeout:60000});
-  await expect(page.locator('#game-result-summary')).toContainText('0 núcleos fragmentados de 10');
-  await expect(page.locator('#game-escaped')).toHaveText('10');
+  await expect(page.locator('#game-result-summary')).toContainText('Tres impactos recibidos');
+  await expect(page.locator('#game-lives')).toHaveText('0');
   await page.locator('#game-evaluate').click();
   await expect(page.locator('#quiz-start')).toBeVisible();
   await expect(page.locator('#game-scene canvas')).toHaveCount(0);
@@ -106,12 +106,19 @@ test('AR con vídeo sintético: cámara a pantalla completa y pistas cerradas al
   await page.goto('/');await page.locator('#play-ar').click();
   await expect(page.locator('#game-video')).toBeVisible();
   await expect(page.locator('#game-mode-label')).toHaveText('AR · CÁMARA');
-  await expect(page.locator('#game-reticle')).toHaveClass(/locked/);
+  await expect(page.locator('#game-motion-gate')).toBeVisible();
+  await page.waitForTimeout(500);await expect(page.locator('#game-time')).toHaveText('00:00');
   await page.evaluate(()=>dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:0,beta:90,gamma:0})));
-  await expect(page.locator('#game-feedback')).toContainText('Movimiento activado');
+  await expect(page.locator('#game-aim-method')).toContainText('Sin arrastrar');
+  await expect(page.locator('#game-motion-gate')).toBeHidden();
+  await expect(page.locator('#game-reticle')).toHaveClass(/locked/);
   await page.evaluate(()=>dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:30,beta:90,gamma:0})));
   await expect(page.locator('#game-reticle')).not.toHaveClass(/locked/);
   await page.evaluate(()=>dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:0,beta:90,gamma:0})));
+  await expect(page.locator('#game-reticle')).toHaveClass(/locked/);
+  const area=await page.locator('#game-scene').boundingBox();
+  await page.mouse.move(area.width/2,area.height/2);await page.mouse.down();
+  await page.mouse.move(area.width/2+100,area.height/2,{steps:3});await page.mouse.up();
   await expect(page.locator('#game-reticle')).toHaveClass(/locked/);
   await page.locator('#game-fire').click();await expect(page.locator('#game-hits')).toHaveText('1');
   expect(await page.evaluate(()=>window.__cameraConstraints.audio)).toBe(false);
@@ -126,4 +133,23 @@ test('AR con vídeo sintético: cámara a pantalla completa y pistas cerradas al
   await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;canvas.getContext('2d').fillRect(0,0,32,32);window.__lateStream=canvas.captureStream(1);window.__lateCamera(window.__lateStream);});
   await expect.poll(()=>page.evaluate(()=>window.__lateStream.getTracks()[0].readyState)).toBe('ended');
   await expect(page.locator('#game-home')).toBeVisible();
+});
+test('Los tres neutrones de un grande destruyen un núcleo detrás, fuera de cámara',async({page,browserName})=>{
+  test.skip(browserName!=='chromium','Regresión de colisiones 3D verificada en Chromium.');
+  await page.goto('/');
+  const result=await page.evaluate(async()=>{
+    const {GameScene}=await import('/js/game-scene.js');
+    const host=document.createElement('div');host.style.cssText='width:320px;height:320px;position:fixed;left:0;top:0';document.body.append(host);
+    const scene=new GameScene(host,{random:()=>.5});scene.renderer.setAnimationLoop(null);
+    const first=scene.round.nextSpawn();first.kind='large';scene.spawn(first);
+    scene.round.advance(3);const second=scene.round.nextSpawn();scene.spawn(second);
+    scene.targets[0].nucleus.group.position.set(0,0,-4);scene.targets[1].nucleus.group.position.set(0,0,-8);
+    scene.camera.rotation.y=Math.PI;scene.camera.updateMatrixWorld(true);
+    scene.impact(scene.targets[0]);const emitted=scene.projectiles.length;
+    scene.updateProjectiles(1);
+    const state=scene.round.snapshot;
+    const output={emitted,hits:state.hits,score:state.score,remainingTargets:scene.round.active.size};
+    scene.dispose();host.remove();return output;
+  });
+  expect(result).toEqual({emitted:3,hits:2,score:550,remainingTargets:0});
 });

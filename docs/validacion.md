@@ -6,7 +6,22 @@ Fecha: 29 de noviembre de 2026. Entorno local Windows, Node.js 24 y Playwright 1
 
 **Batería de la versión 2:** 24 scripts propios, 11 pruebas unitarias y 45 casos de navegador. De estos, 39 se ejecutan y 6 se omiten deliberadamente: las pruebas de cámara/sensores sintéticos y el recorrido completo de fin de misión se concentran en Chromium. El flujo de GitHub exige superar todas las comprobaciones ejecutables antes de publicar. El resultado de cada revisión está en el enlace de Actions al final.
 
-## Juego AR y móvil · Versión 2
+## Supervivencia 360° · Versión 3
+
+La batería de la versión 3 tiene 15 pruebas unitarias y 48 casos de navegador: 40 ejecutables y 8 omisiones previstas. Conserva las comprobaciones del laboratorio y añade:
+
+- Posiciones de objetivos alrededor de 360°, independientes de la dirección actual de la cámara; radar con izquierda, derecha y detrás.
+- AR controlada con sensores, sin arrastre predeterminado. La pantalla de movimiento mantiene el reloj y las vidas detenidos hasta recibir datos o elegir control táctil.
+- Partida indefinida, comprobada con 2000 objetivos resueltos sin finalizar ni acumular historial de objetivos resueltos.
+- Fin solo al tercer impacto, conservación de puntuación y tiempo, y reinicio con tres escudos.
+- Variedades con tamaños, velocidades, puntos y alcances distintos; límite de doce objetivos activos y retirada de objetos resueltos.
+- Colisión barrida de neutrones con objetivos pequeños entre fotogramas.
+- Regresión 3D en Chromium: un grande emite exactamente tres neutrones y uno destruye otro núcleo situado detrás del primero y fuera de la vista de la cámara. No se asigna el segundo impacto por guion.
+- Prueba sintética de orientación, incluyendo que arrastrar no altera la puntería en el modo AR con sensores.
+
+Las ocho omisiones corresponden a pruebas concentradas en Chromium (cámara/sensores, fin de partida, colisiones 3D y detector HIRO). Las cámaras físicas y los giroscopios reales siguen pendientes de validación en los móviles del aula. El resultado de cada ejecución completa se consulta en Actions.
+
+### Comprobaciones conservadas de la versión 2
 
 - Entrada principal «Jugar en AR» y cámara sin solicitar antes de pulsarla.
 - Núcleos que se acercan, mira, impacto y fallo, puntos y contador de disparos.

@@ -1,4 +1,4 @@
-import { GameScene } from './game-scene.js';
+import { GameScene } from './game-scene.js?v=3.0.0';
 
 const $ = selector=>document.querySelector(selector);
 export class GameController {
@@ -23,12 +23,10 @@ export class GameController {
     $('#game-error-3d').onclick=()=>this.start(false);
     $('#game-error-home').onclick=()=>this.home();
     $('#game-loading-cancel').onclick=()=>this.home();
-    $('#game-chain').onclick=()=>{
-      if(!this.scene)return;
-      this.scene.chainMode=!this.scene.chainMode;
-      $('#game-chain').setAttribute('aria-pressed',this.scene.chainMode);
-      this.feedback(this.scene.chainMode ? 'Cadena activada: los neutrones pueden conectar hasta dos núcleos visibles.' : 'Fisión individual activada.');
-    };
+    $('#game-motion').onclick=()=>this.motionGate();
+    $('#motion-activate').onclick=()=>this.requestMotion();
+    $('#motion-touch').onclick=()=>{this.touchFallback=true;this.scene?.setTouchControl(true);this.activatePlaying();};
+    $('#motion-exit').onclick=()=>this.home();
     $('#game-sound').onclick=async()=>{
       $('#game-sound').disabled=true;const enabled=await audio.toggle();$('#game-sound').disabled=false;
       $('#game-sound').setAttribute('aria-pressed',enabled);
@@ -55,13 +53,14 @@ export class GameController {
   async start(cameraMode) {
     this.onEnter?.();
     this.stop();this.setView('game');this.cameraMode=cameraMode;this.userPaused=false;this.gameReady=false;
-    this.completed=false;this.orientationReady=false;
+    this.completed=false;this.orientationReady=false;this.waitingMotion=false;this.touchFallback=!cameraMode;
     const session=this.session;
     $('#game-error').hidden=true;$('#game-results').hidden=true;$('#game-paused').hidden=true;
     $('.game-hud').inert=true;
     $('#game-loading').hidden=false;$('#game-fire').disabled=true;
+    $('#game-reticle').classList.remove('locked');$('#game-fire').classList.remove('locked');$('#game-target').hidden=true;
     $('#game-mode-label').textContent=cameraMode ? 'AR · CÁMARA':'ENTRENAMIENTO 3D';
-    $('#game-chain').setAttribute('aria-pressed','false');
+    $('#game-motion-gate').hidden=true;
     $('#game-sound').setAttribute('aria-pressed',this.audio.enabled);
     $('#game-loading p').textContent=cameraMode ? 'Permite el acceso a la cámara para empezar.' : 'Preparando tu misión…';
     this.feedback(cameraMode ? 'Activando tu cámara…':'Arrastra la escena para apuntar.');
@@ -74,10 +73,14 @@ export class GameController {
     }
     // The fullscreen request also starts inside the gesture. Failure is handled
     // with a viewport-filling layout, without entering video-only fullscreen.
-    this.fullscreen(false);
+    const screenReady=this.fullscreen(false);
     try {
+      // Finish the browser's display transition before allocating a new GL
+      // scene, especially after a denied camera followed by a 3D retry.
+      await screenReady;if(session!==this.session)return;
       this.scene=new GameScene($('#game-scene'),{
         cameraMode,onState:state=>this.render(state),
+        onRadar:targets=>this.radar(targets),onTarget:label=>{$('#game-target').textContent=label;$('#game-target').hidden=!label;},
         onAim:aimed=>{$('#game-reticle').classList.toggle('locked',aimed);$('#game-fire').classList.toggle('locked',aimed);},
         onEvent:(type,message)=>{
           if(type==='error'){this.error(message);return;}
@@ -85,10 +88,21 @@ export class GameController {
             this.audio.play();$('#game').classList.add('impact');
             clearTimeout(this.impactTimer);this.impactTimer=setTimeout(()=>$('#game').classList.remove('impact'),200);
           }
+          if(type==='damage'){
+            $('#game').classList.add('damaged');clearTimeout(this.damageTimer);
+            this.damageTimer=setTimeout(()=>$('#game').classList.remove('damaged'),450);
+          }
           if(type!=='shot'||!message.startsWith('Neutrón'))this.feedback(message);
-          if(type==='orientation'){this.orientationReady=true;$('#game-aim-method').textContent='Mueve el móvil · También puedes arrastrar';}
+          if(type==='orientation'){
+            this.orientationReady=true;this.touchFallback=false;this.scene?.setTouchControl(false);
+            $('#game-aim-method').textContent='Gira el móvil 360° para apuntar · Sin arrastrar';
+            if(this.waitingMotion&&this.gameReady)this.activatePlaying();
+          }
         }
       });
+      // Listening does not bypass permission. It also supports browsers which
+      // deliver legacy orientation events without the requestPermission API.
+      if(cameraMode)this.scene.useOrientation();
       this.scene.pause(true);
       if(cameraMode){
         if(!isSecureContext||!navigator.mediaDevices?.getUserMedia)throw new Error('Este navegador no permite abrir la cámara aquí. Abre la actividad directamente con HTTPS o juega en 3D.');
@@ -100,18 +114,12 @@ export class GameController {
         video.hidden=false;
         stream.getVideoTracks().forEach(track=>track.addEventListener('ended',()=>{if(this.stream===stream)this.error('La cámara se ha desconectado. Puedes volver a activarla o seguir en 3D.');}));
         // Sensor permission may remain pending; camera/touch play can proceed.
-        orientation.then(allowed=>{
-          if(session!==this.session)return;
-          if(allowed)this.scene?.useOrientation();
-          else $('#game-aim-method').textContent='Arrastra con el dedo para apuntar';
-        });
+        orientation.then(allowed=>{if(session===this.session&&!allowed&&!this.orientationReady)$('#motion-status').textContent='Autoriza el movimiento del móvil para apuntar al girar. Si tu equipo no tiene sensores, puedes elegir control táctil.';});
       }
       if(session!==this.session)return;
-      this.gameReady=true;$('#game-loading').hidden=true;$('#game-fire').disabled=false;
-      $('.game-hud').inert=false;
-      $('#game-aim-method').textContent=cameraMode ? 'Mueve el móvil o arrastra para apuntar':'Arrastra para apuntar · Espacio para disparar';
-      this.scene.pause(false);this.feedback('Los núcleos se acercan. Alinea uno con la mira y dispara.');
-      $('#game-fire').focus({preventScroll:true});
+      this.gameReady=true;$('#game-loading').hidden=true;
+      if(cameraMode&&!this.orientationReady)this.motionGate();
+      else this.activatePlaying();
     } catch(error){
       if(session!==this.session)return;
       const messages={NotAllowedError:'No hay permiso de cámara. Autorízala en tu navegador o juega en 3D.',NotFoundError:'No se ha encontrado una cámara. Puedes jugar en 3D.',NotReadableError:'La cámara está ocupada. Cierra otras aplicaciones o juega en 3D.'};
@@ -120,9 +128,11 @@ export class GameController {
   }
   render(state) {
     this.state=state;$('#game-score').textContent=state.score;$('#game-hits').textContent=state.hits;
-    $('#game-escaped').textContent=state.escaped;$('#game-shots').textContent=state.shots;
-    $('#game-progress').style.width=`${(state.hits+state.escaped)/state.total*100}%`;
-    $('#game-wave').textContent=`${Math.min(state.spawned,state.total)} / ${state.total}`;
+    $('#game-lives').textContent=state.lives;$('#game-shots').textContent=state.shots;
+    $('#game-progress').style.width=`${state.lives/3*100}%`;
+    $('#game-time').textContent=this.duration(state.elapsed);
+    $('#game-active').textContent=state.active;
+    $('#game-lives-display').classList.toggle('last-life',state.lives===1);
     if(state.phase==='complete'&&!this.completed){
       this.completed=true;$('#game-fire').disabled=true;
       this.resultTimer=setTimeout(()=>this.results(),1600);
@@ -137,6 +147,7 @@ export class GameController {
   feedback(message) {if($('#game-feedback').textContent!==message)$('#game-feedback').textContent=message;}
   setPaused(paused) {
     if(!this.scene||!this.gameReady||this.completed)return;
+    if(this.waitingMotion){this.scene.pause(true);return;}
     this.userPaused=paused;this.scene.pause(paused);$('#game-paused').hidden=!paused;
     $('.game-hud').inert=paused;
     $('#game-pause').setAttribute('aria-label',paused?'Reanudar juego':'Pausar juego');
@@ -149,14 +160,16 @@ export class GameController {
     clearTimeout(this.resultTimer);this.completed=false;this.userPaused=false;
     $('#game-results').hidden=true;$('#game-paused').hidden=true;
     $('.game-hud').inert=false;
-    this.scene.reset();$('#game-fire').disabled=false;this.feedback('Nueva misión. Apunta al primer núcleo y dispara.');
+    this.scene.reset();this.orientationReady=false;
+    if(this.cameraMode&&!this.touchFallback)this.motionGate();else this.activatePlaying();
+    this.feedback('Nueva partida. Busca núcleos a tu alrededor.');
     $('#game-fire').focus({preventScroll:true});
   }
   results() {
     if(!this.scene)return;
     this.scene.pause(true);const state=this.scene.round.snapshot;
     $('#game-result-score').textContent=state.score;
-    $('#game-result-summary').textContent=`${state.hits} núcleos fragmentados de ${state.total}. ${state.shots} disparos. Precisión: ${state.accuracy} %.`;
+    $('#game-result-summary').textContent=`Tres impactos recibidos. Has sobrevivido ${this.duration(state.elapsed)}, destruido ${state.hits} núcleos y realizado ${state.shots} disparos. Precisión: ${state.accuracy} %.`;
     $('#game-results').hidden=false;$('#game-play-again').focus({preventScroll:true});
     $('.game-hud').inert=true;
   }
@@ -173,19 +186,22 @@ export class GameController {
   async fullscreen(notify=true) {
     const target=document.documentElement;
     try {
+      if(this.fullscreenPending){await this.fullscreenPending;return;}
       if(document.fullscreenElement||document.webkitFullscreenElement){
         if(notify){if(document.fullscreenElement)await document.exitFullscreen();else await document.webkitExitFullscreen?.();}
         return;
       }
       const request=target.requestFullscreen||target.webkitRequestFullscreen;
-      if(request)await request.call(target);
+      if(request){this.fullscreenPending=Promise.resolve(request.call(target));await this.fullscreenPending;}
       else if(notify)this.feedback('El juego ocupa toda la vista disponible. Este navegador no permite ocultar sus barras.');
     }catch{if(notify)this.feedback('El juego sigue ampliado. La pantalla completa depende del navegador.');}
+    finally{this.fullscreenPending=null;}
   }
   error(message) {
     this.gameReady=false;this.scene?.pause(true);
     clearTimeout(this.resultTimer);$('#game-results').hidden=true;$('#game-paused').hidden=true;
     this.releaseCamera();$('#game-loading').hidden=true;$('#game-error').hidden=false;
+    $('#game-motion-gate').hidden=true;
     $('.game-hud').inert=true;
     $('#game-error-message').textContent=message;$('#game-fire').disabled=true;
     $('#game-error-3d').disabled=!window.AFRAME?.THREE||/motor|gráfic|WebGL/i.test(message);
@@ -196,9 +212,48 @@ export class GameController {
     const video=$('#game-video');video.pause();video.srcObject=null;video.hidden=true;
   }
   stop() {
-    this.session++;clearTimeout(this.resultTimer);clearTimeout(this.impactTimer);
+    this.session++;clearTimeout(this.resultTimer);clearTimeout(this.impactTimer);clearTimeout(this.damageTimer);
     this.releaseCamera();this.scene?.dispose();this.scene=null;this.gameReady=false;
-    $('#game-help-dialog').close();$('#game').classList.remove('impact');
+    $('#game-help-dialog').close();$('#game-motion-gate').hidden=true;$('#game').classList.remove('impact','damaged');
+  }
+  duration(seconds){return `${Math.floor(seconds/60).toString().padStart(2,'0')}:${Math.floor(seconds%60).toString().padStart(2,'0')}`;}
+  activatePlaying(){
+    if(!this.scene||!this.gameReady)return;
+    this.waitingMotion=false;this.userPaused=false;$('#game-motion-gate').hidden=true;$('#game-paused').hidden=true;
+    $('.game-hud').inert=false;$('#game-fire').disabled=false;this.scene.pause(false);
+    $('#game-pause').setAttribute('aria-label','Pausar juego');$('#game-pause use').setAttribute('href','#i-pause');
+    $('#game-aim-method').textContent=this.orientationReady&&!this.touchFallback?'Gira el móvil 360° para apuntar · Sin arrastrar':'Control táctil: arrastra para girar · Espacio para disparar';
+    this.feedback('Supervivencia 360°. Destruye núcleos; tres impactos terminan la partida.');
+    $('#game-fire').focus({preventScroll:true});
+  }
+  motionGate(){
+    if(!this.scene||!this.gameReady||this.completed)return;
+    this.waitingMotion=true;this.orientationReady=false;this.scene.pause(true);this.scene.recenter();this.scene.useOrientation();
+    $('#game-paused').hidden=true;$('#game-motion-gate').hidden=false;$('.game-hud').inert=true;
+    $('#game-fire').disabled=true;$('#motion-activate').focus({preventScroll:true});
+  }
+  async requestMotion(){
+    if(!this.scene)return;
+    this.scene.useOrientation();
+    try{
+      if(!window.DeviceOrientationEvent)throw new Error('Este equipo no ofrece sensores de orientación.');
+      const granted=typeof DeviceOrientationEvent.requestPermission==='function'?await DeviceOrientationEvent.requestPermission(): 'granted';
+      if(granted!=='granted')throw new Error('El permiso de movimiento está desactivado. Autorízalo en el navegador para apuntar girando el móvil.');
+      $('#motion-status').textContent='Permiso solicitado. Gira el móvil; la partida empezará cuando se reciban datos de orientación.';
+    }catch(error){$('#motion-status').textContent=error.message;}
+  }
+  radar(targets){
+    const dots=$('#game-radar-dots');dots.replaceChildren();
+    targets.forEach(target=>{
+      const dot=document.createElement('i');dot.className=`radar-dot ${target.kind}`;
+      const radius=9+Math.min(1,target.distance)*25;
+      dot.style.left=`${38+Math.sin(target.bearing)*radius}px`;dot.style.top=`${38-Math.cos(target.bearing)*radius}px`;
+      dots.append(dot);
+    });
+    const threat=targets.filter(t=>Math.abs(t.bearing)>.65).sort((a,b)=>a.remaining-b.remaining)[0];
+    const hint=!threat?'Mira a tu alrededor':Math.abs(threat.bearing)>2.35?'Detrás de ti · gira el móvil':threat.bearing<0?'A tu izquierda':'A tu derecha';
+    if($('#game-threat').textContent!==hint)$('#game-threat').textContent=hint;
+    $('#game-radar').setAttribute('aria-label',`Radar 360 grados: ${targets.length} núcleos alrededor`);
   }
   home() {
     this.stop();this.setView('home');

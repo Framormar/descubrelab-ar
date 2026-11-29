@@ -10,17 +10,18 @@
 
 ## Funcionalidades
 
-### Juego AR · Misión Fisión (versión 2)
+### Supervivencia AR 360° (versión 3)
 
-- **Jugar en AR** es la acción principal de la bienvenida. El permiso de cámara solo se solicita al pulsarla.
-- Cámara a toda la vista y modelos 3D que aparecen delante del jugador y se acercan durante una misión de diez núcleos.
-- Mira con indicador de objetivo, botón táctil de disparo, neutrón visible, impactos, fallos, fragmentación, puntuación simbólica y resultados.
-- Orientación del móvil si el navegador concede permiso; arrastre con dedo o ratón como control alternativo. Botón para centrar la mira.
-- Pausa, reinicio, sonidos opcionales, cadena didáctica opcional (hasta dos núcleos adicionales por impacto) y acceso al cuestionario al terminar.
-- Vista fija de juego de `100dvh`, adaptada a vertical y horizontal, con controles superpuestos y zonas seguras. Solicita pantalla completa desde la acción de inicio; si el navegador no la permite, ocupa toda el área disponible.
-- Entrenamiento 3D con la misma mecánica sin cámara. Se detienen todas las pistas de cámara al salir, incluso si un permiso pendiente se acepta después de cancelar.
+- Los núcleos aparecen en cualquier dirección de un círculo de 360°, en posiciones independientes de la dirección de la cámara. Solo el primero presenta la mira de frente.
+- En AR se apunta girando el móvil, sin arrastrar. La partida espera los datos de orientación antes de comenzar y ofrece un botón explícito para conceder permiso o recalibrar. El control táctil es una alternativa elegida por el usuario para equipos sin sensores; el entrenamiento sin cámara usa arrastre.
+- Partida sin límite de núcleos: termina al recibir tres impactos. Se muestran puntuación, fisiones, escudos, disparos y tiempo sobrevivido.
+- Tres variedades: estándar (100 puntos), pequeño y rápido (150), y grande más lento (250). Tamaños, tiempos y puntuaciones son reglas de videojuego, sin significado físico.
+- Cada fisión libera exactamente tres neutrones. Los grandes los emiten con mayor alcance. Los neutrones vuelan y comprueban colisiones con otros núcleos, incluso detrás del primero o fuera del campo de la cámara. Una fisión encadenada suma 50 puntos adicionales.
+- Radar 360°, avisos de izquierda/derecha/detrás, identificación del objetivo en la mira, pausa, reinicio, sonido opcional y evaluación después de la partida.
+- Vista completa en vertical/horizontal, solicitud de Fullscreen API y márgenes seguros. La cámara se detiene al salir o cancelar.
+- Se limitan los objetivos simultáneos a doce y se liberan los fragmentos, objetos y buffers al terminar su efecto: el modo infinito no acumula un historial de mallas ni objetivos resueltos.
 
-La AR del juego combina vídeo de cámara con modelos 3D y orientación (cuando está disponible). **No detecta superficies ni mide desplazamientos en el espacio.** No necesita HIRO. El laboratorio con marcador sigue disponible para fijar un modelo a una mesa.
+La AR es vídeo con superposición 3D y orientación. No detecta superficies ni mide desplazamientos del teléfono. El laboratorio HIRO sigue disponible para anclar un modelo a una mesa.
 
 ### Laboratorio y evaluación
 
@@ -79,7 +80,7 @@ El acceso a cámara en un iframe depende de los permisos de todos sus marcos sup
 
 ## Compatibilidad y límites
 
-3D requiere WebGL. El juego AR requiere HTTPS, cámara y permiso. El control por movimiento requiere además sensores y, en ciertos navegadores, otro permiso iniciado con una pulsación. Siempre se puede apuntar arrastrando. El laboratorio AR añade el requisito de detectar HIRO con su borde completo visible. La pantalla completa depende del navegador: la vista inmersiva CSS no puede ocultar por sí sola las barras de Safari o Chrome. La compatibilidad objetivo incluye Android, iOS y escritorio, pero debe comprobarse en los dispositivos concretos del aula.
+3D requiere WebGL. El juego AR requiere HTTPS, cámara y permiso. El control por movimiento requiere además sensores y, en ciertos navegadores, otro permiso iniciado con una pulsación. El arrastre se ofrece como alternativa explícita; no es el control predeterminado del AR. El laboratorio AR añade el requisito de detectar HIRO con su borde completo visible. La pantalla completa depende del navegador: la vista inmersiva CSS no puede ocultar por sí sola las barras de Safari o Chrome. La compatibilidad objetivo incluye Android, iOS y escritorio, pero debe comprobarse en los dispositivos concretos del aula.
 
 No se incluye AR de superficies con WebXR/hit-test. El juego de cámara y orientación puede usarse sin marcador; no equivale a seguimiento espacial de superficies. Ver [investigación y decisión](docs/ar-sin-marcador.md). La integración dentro de una página real de Google Sites debe verificarse tras insertar la actividad.
 
