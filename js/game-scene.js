@@ -1,5 +1,5 @@
 import { Nucleus } from './nucleus.js';
-import { GameRound, TARGET_TYPES, relativeBearing, segmentSphereHit } from './game-model.js?v=3.0.0';
+import { GameRound, TARGET_TYPES, relativeBearing, segmentSphereHit } from './game-model.js?v=3.0.1';
 
 export class GameScene {
   constructor(container, { onState=()=>{}, onAim=()=>{}, onEvent=()=>{}, onRadar=()=>{}, onTarget=()=>{}, cameraMode=false, random=Math.random }={}) {

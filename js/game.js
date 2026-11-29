@@ -1,4 +1,4 @@
-import { GameScene } from './game-scene.js?v=3.0.0';
+import { GameScene } from './game-scene.js?v=3.0.1';
 
 const $ = selector=>document.querySelector(selector);
 export class GameController {
@@ -64,13 +64,8 @@ export class GameController {
     $('#game-sound').setAttribute('aria-pressed',this.audio.enabled);
     $('#game-loading p').textContent=cameraMode ? 'Permite el acceso a la cámara para empezar.' : 'Preparando tu misión…';
     this.feedback(cameraMode ? 'Activando tu cámara…':'Arrastra la escena para apuntar.');
-    // Call permission APIs during the click, before awaiting camera access.
-    let orientation=Promise.resolve(false);
-    if(cameraMode&&window.DeviceOrientationEvent){
-      try { orientation=typeof DeviceOrientationEvent.requestPermission==='function'
-        ? DeviceOrientationEvent.requestPermission().then(value=>value==='granted').catch(()=>false)
-        : Promise.resolve(true); } catch { orientation=Promise.resolve(false); }
-    }
+    // Ask for sensor permission from its own button, after the camera prompt.
+    // Combining the permission and fullscreen requests can hide the next step.
     // The fullscreen request also starts inside the gesture. Failure is handled
     // with a viewport-filling layout, without entering video-only fullscreen.
     const screenReady=this.fullscreen(false);
@@ -113,8 +108,6 @@ export class GameController {
         if(session!==this.session){stream.getTracks().forEach(t=>t.stop());return;}
         video.hidden=false;
         stream.getVideoTracks().forEach(track=>track.addEventListener('ended',()=>{if(this.stream===stream)this.error('La cámara se ha desconectado. Puedes volver a activarla o seguir en 3D.');}));
-        // Sensor permission may remain pending; camera/touch play can proceed.
-        orientation.then(allowed=>{if(session===this.session&&!allowed&&!this.orientationReady)$('#motion-status').textContent='Autoriza el movimiento del móvil para apuntar al girar. Si tu equipo no tiene sensores, puedes elegir control táctil.';});
       }
       if(session!==this.session)return;
       this.gameReady=true;$('#game-loading').hidden=true;
@@ -198,6 +191,7 @@ export class GameController {
     finally{this.fullscreenPending=null;}
   }
   error(message) {
+    this.clearMotionWait();
     this.gameReady=false;this.scene?.pause(true);
     clearTimeout(this.resultTimer);$('#game-results').hidden=true;$('#game-paused').hidden=true;
     this.releaseCamera();$('#game-loading').hidden=true;$('#game-error').hidden=false;
@@ -212,6 +206,7 @@ export class GameController {
     const video=$('#game-video');video.pause();video.srcObject=null;video.hidden=true;
   }
   stop() {
+    this.clearMotionWait();
     this.session++;clearTimeout(this.resultTimer);clearTimeout(this.impactTimer);clearTimeout(this.damageTimer);
     this.releaseCamera();this.scene?.dispose();this.scene=null;this.gameReady=false;
     $('#game-help-dialog').close();$('#game-motion-gate').hidden=true;$('#game').classList.remove('impact','damaged');
@@ -219,6 +214,7 @@ export class GameController {
   duration(seconds){return `${Math.floor(seconds/60).toString().padStart(2,'0')}:${Math.floor(seconds%60).toString().padStart(2,'0')}`;}
   activatePlaying(){
     if(!this.scene||!this.gameReady)return;
+    this.clearMotionWait();
     this.waitingMotion=false;this.userPaused=false;$('#game-motion-gate').hidden=true;$('#game-paused').hidden=true;
     $('.game-hud').inert=false;$('#game-fire').disabled=false;this.scene.pause(false);
     $('#game-pause').setAttribute('aria-label','Pausar juego');$('#game-pause use').setAttribute('href','#i-pause');
@@ -228,19 +224,53 @@ export class GameController {
   }
   motionGate(){
     if(!this.scene||!this.gameReady||this.completed)return;
+    this.clearMotionWait();
     this.waitingMotion=true;this.orientationReady=false;this.scene.pause(true);this.scene.recenter();this.scene.useOrientation();
+    $('#motion-help').open=false;
+    $('#motion-status').textContent=typeof window.DeviceOrientationEvent?.requestPermission==='function'
+      ? 'Pulsa Activar movimiento y permite el acceso si aparece un aviso. Después gira el móvil.'
+      : 'En Android puede no aparecer un aviso de permiso. Gira el móvil; si la mira no responde, comprueba los sensores de movimiento del navegador.';
     $('#game-paused').hidden=true;$('#game-motion-gate').hidden=false;$('.game-hud').inert=true;
     $('#game-fire').disabled=true;$('#motion-activate').focus({preventScroll:true});
+    this.waitForMotion();
+  }
+  clearMotionWait(){
+    clearTimeout(this.motionTimer);this.motionAttempt=(this.motionAttempt??0)+1;
+    $('#motion-activate').disabled=false;
+  }
+  waitForMotion(){
+    clearTimeout(this.motionTimer);
+    const session=this.session,attempt=this.motionAttempt;
+    this.motionTimer=setTimeout(()=>{
+      if(session!==this.session||attempt!==this.motionAttempt||!this.waitingMotion||this.orientationReady)return;
+      $('#motion-status').textContent='No llegan datos de orientación. El navegador puede tener los sensores bloqueados o el equipo puede no disponer de ellos. La partida sigue en pausa. Consulta los pasos de abajo y vuelve a probar.';
+      $('#motion-help').open=true;
+    },6000);
   }
   async requestMotion(){
-    if(!this.scene)return;
+    if(!this.scene||!this.waitingMotion)return;
+    this.clearMotionWait();
+    const session=this.session,attempt=this.motionAttempt;
     this.scene.useOrientation();
+    const current=()=>session===this.session&&attempt===this.motionAttempt&&this.waitingMotion;
     try{
+      if(!isSecureContext)throw new Error('El movimiento necesita HTTPS. Abre el enlace directo del juego.');
       if(!window.DeviceOrientationEvent)throw new Error('Este equipo no ofrece sensores de orientación.');
-      const granted=typeof DeviceOrientationEvent.requestPermission==='function'?await DeviceOrientationEvent.requestPermission(): 'granted';
-      if(granted!=='granted')throw new Error('El permiso de movimiento está desactivado. Autorízalo en el navegador para apuntar girando el móvil.');
-      $('#motion-status').textContent='Permiso solicitado. Gira el móvil; la partida empezará cuando se reciban datos de orientación.';
-    }catch(error){$('#motion-status').textContent=error.message;}
+      const hasPrompt=typeof DeviceOrientationEvent.requestPermission==='function';
+      // This call stays inside the actual click, before any await.
+      const pending=hasPrompt?DeviceOrientationEvent.requestPermission():Promise.resolve('granted');
+      $('#motion-activate').disabled=true;
+      $('#motion-status').textContent=hasPrompt?'Responde al aviso de movimiento del navegador.':'Este navegador no muestra un aviso de permiso. Gira el móvil. En Brave, permite Sensores de movimiento en Configuración de sitios si no responde.';
+      const granted=await pending;
+      if(!current())return;
+      if(granted!=='granted')throw new Error('El navegador ha denegado el movimiento. Revisa los permisos del sitio y vuelve a probar; pulsar el botón no cambia un permiso bloqueado.');
+      if(hasPrompt)$('#motion-status').textContent='Permiso concedido. Gira el móvil; esperando datos de orientación antes de empezar.';
+      this.waitForMotion();
+    }catch(error){
+      if(!current())return;
+      $('#motion-status').textContent=error.name==='NotAllowedError'?'El navegador no ha autorizado el movimiento. Revisa los permisos del sitio y vuelve a pulsar Activar movimiento.':error.message;
+      $('#motion-help').open=true;
+    }finally{if(current())$('#motion-activate').disabled=false;}
   }
   radar(targets){
     const dots=$('#game-radar-dots');dots.replaceChildren();

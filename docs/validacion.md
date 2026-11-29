@@ -8,6 +8,12 @@ Fecha: 29 de noviembre de 2026. Entorno local Windows, Node.js 24 y Playwright 1
 
 ## Supervivencia 360° · Versión 3
 
+### Corrección de permisos · Versión 3.0.1
+
+Se añaden tres recorridos sintéticos en Chromium: Android sin API de aviso y con datos nulos, permiso nativo denegado y reintentado desde una pulsación activa, y respuesta de permiso recibida después de abandonar la partida. También se comprueba la accesibilidad de la ayuda desplegada. La batería pasa a 57 casos de navegador: 43 ejecutables y 14 omisiones previstas. Estas pruebas no verifican un Samsung con Brave físico.
+
+La interfaz explica el ajuste de Sensores de movimiento de Brave Android y avisa tras seis segundos sin orientación. La solicitud nativa de movimiento se realiza desde su botón específico, separada de cámara y pantalla completa. [Comportamiento documentado por Brave](https://github.com/brave/brave-browser/issues/30076).
+
 La batería de la versión 3 tiene 15 pruebas unitarias y 48 casos de navegador: 40 ejecutables y 8 omisiones previstas. Conserva las comprobaciones del laboratorio y añade:
 
 - Posiciones de objetivos alrededor de 360°, independientes de la dirección actual de la cámara; radar con izquierda, derecha y detrás.

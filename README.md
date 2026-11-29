@@ -91,3 +91,9 @@ No se incluye AR de superficies con WebXR/hit-test. El juego de cámara y orient
 Bibliotecas fijadas y alojadas con el proyecto: **A-Frame 1.6.0** (incluye Three.js) y **AR.js 3.4.8**. No se mezcla una segunda versión de Three.js. Los datos HIRO y de calibración también se sirven desde este repositorio.
 
 **Coste de los servicios utilizados: 0 €.**
+
+### Sensores de movimiento en Brave para Android
+
+Brave puede bloquear los sensores sin mostrar un aviso. En su menú, abre **Configuración → Configuración de sitios → Sensores de movimiento**, permite su uso y revisa las excepciones del sitio. Después recarga el juego. El botón de la web no puede cambiar este ajuste. La pantalla de movimiento explica estos pasos y avisa si no recibe orientación en seis segundos; durante la espera no avanza la partida. En navegadores con `requestPermission()`, la solicitud se hace desde el botón específico, después de la cámara, sin competir con la petición de pantalla completa.
+
+Referencia: [incidencia de Brave Android](https://github.com/brave/brave-browser/issues/30076).
