@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09141e">
+  <meta name="description" content="Explora la fisión nuclear en un laboratorio interactivo 3D y de realidad aumentada. Una experiencia gratuita de DescubreLab para aprender experimentando.">
+  <title>DescubreLab AR · Fisión nuclear</title>
+  <link rel="icon" href="assets/images/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/readability.css">
+  <script defer src="assets/vendor/aframe-1.6.0.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#launch">Ir al experimento</a>
+  <header class="header">
+    <a class="brand" href="./" aria-label="DescubreLab, inicio">
+      <img src="assets/images/icon.svg" alt="" width="40" height="40">
+      <span>Descubre<span class="brand-light">Lab</span><small>¿Hay química entre nosotros?</small></span>
+      <span class="brand-ar">AR</span>
+    </a>
+    <div class="header-actions">
+      <span class="education-tag">CIENCIA QUE PUEDES EXPLORAR</span>
+      <button class="text-button" id="help" aria-label="Cómo funciona" title="Cómo funciona"><span>Cómo funciona</span><svg><use href="#i-help"/></svg></button>
+      <button class="icon-button" id="science" aria-label="Información científica" title="Información científica"><svg><use href="#i-info"/></svg></button>
+      <button class="icon-button" id="sound" aria-label="Activar sonidos" aria-pressed="false" title="Activar sonidos"><svg><use href="#i-sound"/></svg></button>
+      <button class="icon-button" id="fullscreen" aria-label="Pantalla completa" title="Pantalla completa"><svg><use href="#i-fullscreen"/></svg></button>
+    </div>
+  </header>
+  <main class="workspace" id="workspace">
+    <aside class="sidebar" aria-label="Modos y recursos">
+      <div class="sidebar-intro"><span class="eyebrow">LABORATORIO INTERACTIVO</span><h1>Dentro del<br>núcleo.</h1><p>Lo invisible se vuelve<br>extraordinario.</p></div>
+      <nav class="mode-nav" aria-label="Modo educativo">
+        <button class="mode-button selected" data-mode="single" aria-pressed="true"><svg><use href="#i-atom"/></svg><span>Fisión nuclear<small>Explora una transformación</small></span></button>
+        <button class="mode-button" data-mode="chain" aria-pressed="false"><svg><use href="#i-chain"/></svg><span>Reacción en cadena<small>Sigue a los neutrones</small></span></button>
+        <button class="mode-button" data-mode="quiz" aria-pressed="false"><svg><use href="#i-quiz"/></svg><span>Ponte a prueba<small>Conecta lo que has aprendido</small></span></button>
+      </nav>
+      <div class="field-note"><span class="eyebrow">LA PREGUNTA DE HOY</span><p>¿Cómo puede algo tan pequeño liberar tanta energía?</p><button class="inline-button" id="science-note">Descubre la ciencia <svg><use href="#i-info"/></svg></button></div>
+      <a class="marker-link" href="marcador.html" target="_blank" rel="noopener"><img src="assets/markers/hiro.jpg" width="46" height="46" alt=""><span>Tu puerta a la realidad AR<small>Descargar marcador HIRO</small></span><svg><use href="#i-download"/></svg></a>
+      <span class="sidebar-foot">HECHO PARA APRENDER EXPLORANDO</span>
+    </aside>
+    <section class="laboratory" aria-labelledby="experiment-title">
+      <div class="experiment-header"><div><div class="breadcrumb">DESCUBRELAB <span>/</span> FÍSICA NUCLEAR</div><h2 id="experiment-title">Una pequeña partícula.<br>Una gran transformación.</h2><p id="experiment-description">Lanza un neutrón y observa qué ocurre dentro del núcleo.</p></div><span class="lab-badge"><svg><use href="#i-atom"/></svg> LAB ABIERTO</span></div>
+      <div class="stage" id="stage">
+        <div class="scene" id="scene"></div>
+        <div class="ar-container" id="ar-container" hidden></div>
+        <div class="stage-top"><span class="view-label" id="view-label"><span></span> VISTA 3D</span><button class="view-toggle" id="camera"><svg><use href="#i-camera"/></svg><span>Ver en mi espacio</span><span class="tiny-badge">AR</span></button></div>
+        <div class="counter" aria-label="Núcleos fragmentados"><span class="eyebrow">NÚCLEOS FRAGMENTADOS</span><strong><span id="count">0</span><span class="count-total"> / <span id="total">1</span></span></strong><span id="sequence-label">Fisión individual</span></div>
+        <div class="reticle" id="reticle" aria-hidden="true"><i></i><span>+</span><i></i></div>
+        <div class="nucleus-label" id="nucleus-label"><span class="label-rule"></span><span>NÚCLEO ATÓMICO<small>Modelo didáctico</small></span></div>
+        <div class="tracking" id="tracking" role="status" hidden>Buscando el marcador HIRO…</div>
+        <div class="scene-error" id="scene-error" role="alert" hidden></div>
+        <div class="stage-bottom"><div class="legend" aria-label="Leyenda del modelo"><span><i class="proton">+</i> Protón</span><span><i class="neutron">n</i> Neutrón</span><span><i class="energy">✦</i> Energía</span></div><span class="orbit-hint" id="orbit-hint"><svg><use href="#i-drag"/></svg> Arrastra para explorar</span></div>
+        <span class="scale-note">Representación simplificada · Sin escala real</span>
+      </div>
+      <div class="experiment-controls"><div class="playback"><button class="control-button" id="pause" disabled aria-label="Pausar secuencia"><svg><use href="#i-pause"/></svg><span>Pausa</span></button><button class="control-button" id="reset" aria-label="Reiniciar experimento"><svg><use href="#i-reset"/></svg><span>Reiniciar</span></button></div><button class="launch-button" id="launch"><svg><use href="#i-neutron"/></svg><span>Lanzar neutrón</span><kbd>Espacio</kbd></button></div>
+      <div class="observation"><div class="observation-icon"><svg><use href="#i-info"/></svg></div><div><span class="eyebrow" id="observation-title">TODO EMPIEZA CON UN NEUTRÓN</span><p id="observation-text" role="status" aria-live="polite">Un núcleo pesado puede absorber un neutrón y dividirse en dos fragmentos. ¿Lo vemos?</p></div></div>
+      <ol class="steps" aria-label="Etapas de la fisión"><li class="current" data-step="0"><span>1</span> Absorción</li><li data-step="1"><span>2</span> Fragmentación</li><li data-step="2"><span>3</span> Energía y neutrones</li></ol>
+    </section>
+    <section class="quiz-panel" id="quiz-panel" aria-label="Evaluación de conocimientos" hidden></section>
+  </main>
+  <footer class="footer"><span>DescubreLab AR <span>·</span> Aprender es experimentar.</span><span>Sin cuentas. Sin datos personales. Con mucha ciencia.</span></footer>
+  <dialog id="modal" aria-labelledby="modal-title"><button class="dialog-close icon-button" id="close-modal" aria-label="Cerrar ventana"><svg><use href="#i-close"/></svg></button><div id="modal-content"></div></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-atom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-45 12 12)"/></symbol>
+    <symbol id="i-chain" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="m8 11 8-5M8 13l8 5"/></symbol>
+    <symbol id="i-quiz" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 8a2.6 2.6 0 1 1 4 2.2C12 11 12 12 12 13M12 16v1"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M8 5 10 3h4l2 2h4a1 1 0 0 1 1 1v13H3V6a1 1 0 0 1 1-1z"/><circle cx="12" cy="12" r="4"/></symbol>
+    <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="m12 4-6 5H3v6h3l6 5zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8z"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 9a9 9 0 1 1 0 7M4 3v6h6"/></symbol>
+    <symbol id="i-neutron" viewBox="0 0 24 24"><circle cx="16" cy="12" r="5"/><path d="M2 7h5M1 12h7m-6 5h5"/></symbol>
+    <symbol id="i-drag" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5M3 12h18"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </svg>
+</body>
+</html>

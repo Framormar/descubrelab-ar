@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.dat binary
+assets/markers/patt.hiro whitespace=-blank-at-eof
+assets/vendor/*.txt whitespace=-blank-at-eof
