@@ -14,6 +14,7 @@
 
 - Los núcleos aparecen en cualquier dirección de un círculo de 360°, en posiciones independientes de la dirección de la cámara. Solo el primero presenta la mira de frente.
 - En AR se apunta girando el móvil, sin arrastrar. La partida espera los datos de orientación antes de comenzar y ofrece un botón explícito para conceder permiso o recalibrar. El control táctil es una alternativa elegida por el usuario para equipos sin sensores; el entrenamiento sin cámara usa arrastre.
+- La puntería filtra los pequeños temblores del sensor, con suavizado de rotación independiente de los fotogramas y una tolerancia de 0,2°. Los núcleos intactos mantienen su orientación y avanzan en línea recta hacia el jugador.
 - Partida sin límite de núcleos: termina al recibir tres impactos. Se muestran puntuación, fisiones, escudos, disparos y tiempo sobrevivido.
 - Tres variedades: estándar (100 puntos), pequeño y rápido (150), y grande más lento (250). Tamaños, tiempos y puntuaciones son reglas de videojuego, sin significado físico.
 - Cada fisión libera exactamente tres neutrones. Los grandes los emiten con mayor alcance. Los neutrones vuelan y comprueban colisiones con otros núcleos, incluso detrás del primero o fuera del campo de la cámara. Una fisión encadenada suma 50 puntos adicionales.

@@ -1,5 +1,5 @@
 import { Nucleus } from './nucleus.js';
-import { GameRound, TARGET_TYPES, relativeBearing, segmentSphereHit } from './game-model.js?v=3.0.1';
+import { GameRound, TARGET_TYPES, relativeBearing, segmentSphereHit } from './game-model.js?v=3.0.2';
 
 export class GameScene {
   constructor(container, { onState=()=>{}, onAim=()=>{}, onEvent=()=>{}, onRadar=()=>{}, onTarget=()=>{}, cameraMode=false, random=Math.random }={}) {
@@ -29,7 +29,8 @@ export class GameScene {
     for (let i=0;i<28;i++) { const y=1-2*(i+.5)/28, r=Math.sqrt(1-y*y), a=i*2.399963; particles.push(Math.cos(a)*r,y,Math.sin(a)*r); }
     this.energyGeometry.setAttribute('position',new T.Float32BufferAttribute(particles,3));
     this.energyMaterial = new T.PointsMaterial({ color:0x9bffda, size:.08, transparent:true, opacity:.85, depthWrite:false });
-    this.heading = new T.Quaternion(); this.sensorBase = null; this.sensorCurrent = new T.Quaternion();
+    this.heading = new T.Quaternion(); this.stableHeading = new T.Quaternion();
+    this.sensorBase = null; this.sensorCurrent = new T.Quaternion();
     this.sensor = false; this.yaw = 0; this.pitch = 0; this.lastTime = performance.now();
     this.slowTime = 0; this.adapted = false; this.lastAim = false;
     this.facing = new T.Vector3(); this.relative = new T.Vector3(); this.look = new T.Euler(0,0,0,'YXZ');
@@ -71,7 +72,16 @@ export class GameScene {
   }
   useOrientation() { if(!this.listening){window.addEventListener('deviceorientation',this.orientationHandler);this.listening=true;} }
   setTouchControl(enabled) { this.touchControl=enabled;this.drag=null; }
-  recenter() { this.sensorBase=null; this.heading.identity(); this.yaw=0; this.pitch=0; }
+  recenter() { this.sensorBase=null; this.heading.identity(); this.stableHeading.identity(); this.yaw=0; this.pitch=0; }
+  updateHeading(delta) {
+    // Smooth rotations as quaternions, so crossing 0°/360° cannot cause a jump.
+    // Ignore tiny hand/sensor tremors while keeping intentional turns responsive.
+    const angle=this.stableHeading.angleTo(this.heading),deadZone=Math.PI/900;
+    if(angle>deadZone){
+      const follow=1-Math.exp(-Math.max(0,delta)/.055);
+      this.stableHeading.rotateTowards(this.heading,(angle-deadZone)*follow);
+    }
+  }
   resize() {
     const {clientWidth:w,clientHeight:h}=this.container;
     if (!w||!h) return;
@@ -164,7 +174,7 @@ export class GameScene {
     if (document.hidden || this.disposed) return;
     this.look.set(this.pitch,this.yaw,0,'YXZ');
     this.camera.quaternion.setFromEuler(this.look);
-    if(this.sensor) this.camera.quaternion.premultiply(this.heading);
+    if(this.sensor){this.updateHeading(delta);this.camera.quaternion.premultiply(this.stableHeading);}
     this.camera.updateMatrixWorld(true);
     // Keep arcade pacing close to wall time on slower phones. Visibility and
     // manual pause already stop the clock; bound only long foreground stalls.
@@ -179,7 +189,9 @@ export class GameScene {
         const travel=Math.min(1,(time-target.born)/target.config.approach);
         const near=(.65+target.config.radius)/target.config.distance;
         target.nucleus.group.position.copy(target.start).multiplyScalar(1-travel*(1-near));
-        target.nucleus.update(-1,time,this.reducedMotion);
+        // Intact targets only approach along their fixed ray: no decorative
+        // rotation or bobbing while the player is trying to line up a shot.
+        target.nucleus.update(-1,0,true);
         if(travel>=1 && !target.pending && !this.round.paused) {
           target.escaped=true; target.nucleus.group.visible=false;
           target.retiredAt=time;

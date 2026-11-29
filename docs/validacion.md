@@ -8,6 +8,10 @@ Fecha: 29 de noviembre de 2026. Entorno local Windows, Node.js 24 y Playwright 1
 
 ## Supervivencia 360° · Versión 3
 
+### Estabilidad de puntería · Versión 3.0.2
+
+Se suaviza la orientación mediante cuaterniones y una tolerancia de 0,2°, con tiempo de respuesta de 55 ms. Se elimina el giro decorativo de los núcleos intactos. Dos regresiones adicionales en Chromium comprueban atenuación de ruido vertical sintético de ±0,8°, seguimiento de giros intencionados, cruce de 359° a 0°, independencia de la frecuencia de actualización y avance rectilíneo de los tres tipos sin deriva en su posición proyectada. La batería tiene 63 casos: 45 ejecutables y 18 omisiones previstas, además de 15 pruebas unitarias. El ajuste en un móvil físico queda pendiente de validación por el usuario.
+
 ### Corrección de permisos · Versión 3.0.1
 
 Se añaden tres recorridos sintéticos en Chromium: Android sin API de aviso y con datos nulos, permiso nativo denegado y reintentado desde una pulsación activa, y respuesta de permiso recibida después de abandonar la partida. También se comprueba la accesibilidad de la ayuda desplegada. La batería pasa a 57 casos de navegador: 43 ejecutables y 14 omisiones previstas. Estas pruebas no verifican un Samsung con Brave físico.

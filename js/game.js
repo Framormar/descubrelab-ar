@@ -1,4 +1,4 @@
-import { GameScene } from './game-scene.js?v=3.0.1';
+import { GameScene } from './game-scene.js?v=3.0.2';
 
 const $ = selector=>document.querySelector(selector);
 export class GameController {
