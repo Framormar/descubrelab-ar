@@ -2,12 +2,29 @@
 
 Fecha: 29 de noviembre de 2026. Entorno local Windows, Node.js 24 y Playwright 1.65.1. Las pruebas continuas de GitHub Actions usan Linux y Node.js 22.
 
-**Resultado local final:** 19 scripts con sintaxis válida y recursos HTML comprobados; 6/6 pruebas unitarias; 22 pruebas de navegador superadas y 2 omisiones previstas (AR sintética fuera de Chromium). Sin fallos en la ejecución final. Construcción estática completada y capturas de escritorio, cadena y móvil revisadas visualmente.
+**Versión 1:** 19 scripts comprobados; 6 pruebas unitarias y 22 de navegador superadas, con 2 omisiones previstas. Se conserva este resultado como referencia del laboratorio original.
+
+**Batería de la versión 2:** 24 scripts propios, 11 pruebas unitarias y 45 casos de navegador. De estos, 39 se ejecutan y 6 se omiten deliberadamente: las pruebas de cámara/sensores sintéticos y el recorrido completo de fin de misión se concentran en Chromium. El flujo de GitHub exige superar todas las comprobaciones ejecutables antes de publicar. El resultado de cada revisión está en el enlace de Actions al final.
+
+## Juego AR y móvil · Versión 2
+
+- Entrada principal «Jugar en AR» y cámara sin solicitar antes de pulsarla.
+- Núcleos que se acercan, mira, impacto y fallo, puntos y contador de disparos.
+- Pausa efectiva, recarga del disparador, reinicio y salida con liberación del contexto gráfico.
+- Recorrido natural de una misión de diez núcleos, resultados y apertura del cuestionario.
+- Juego fijo al área completa disponible en 360×640, 390×844, 844×390 y 1024×768, incluido un navegador que deniega Fullscreen API.
+- Cámara denegada con paso al mismo juego en 3D.
+- Vídeo sintético y permisos de orientación simulados en Chromium: el giro cambia la mira; volver a la orientación inicial recupera la puntería; un disparo fragmenta el núcleo.
+- Cámara detenida al salir y cuando un permiso se concede después de cancelar la pantalla de carga.
+- Auditorías axe-core en la entrada y en el juego pausado. Los controles del fondo quedan inertes bajo las pantallas de pausa, error y resultados.
+- Capturas de inicio y juego revisadas en móvil vertical y horizontal.
+
+La prueba de orientación sintética valida el cálculo y la interacción, no un giroscopio físico. La AR del juego es cámara con superposición 3D y rotación: no tiene seguimiento de posición ni detección de superficies. La prueba HIRO corresponde al laboratorio complementario.
 
 ## Comprobaciones realizadas
 
 - Análisis de sintaxis de todos los scripts propios y verificación de recursos HTML locales.
-- Seis pruebas unitarias: lanzamiento único, secuencia 1 → 3 → 7, límites de tiempo, pausa y reinicio, entradas inválidas, corrección del cuestionario y decodificación del QR.
+- Once pruebas unitarias: las seis del laboratorio/QR y cinco del juego (oleadas, pausa, recarga, impactos únicos, fin de misión, precisión, cadena y entradas inválidas).
 - Navegadores Playwright: Chromium de escritorio, Firefox de escritorio y WebKit con viewport y entrada táctil de iPhone 13.
 - Escena WebGL real, dimensiones de canvas y ausencia de errores JavaScript/consola y de peticiones a servidores externos en el recorrido 3D.
 - Fisión completa, bloqueo del doble lanzamiento, pausa/reanudación, reinicio, cadena completa y cambio de modo.
@@ -19,7 +36,7 @@ Fecha: 29 de noviembre de 2026. Entorno local Windows, Node.js 24 y Playwright 1
 - Ausencia simulada de WebGL: aviso legible y cuestionario todavía utilizable.
 - Ayuda, información científica, cierre con Escape, atajo Espacio, marcador y estilos de impresión.
 - Pantallas de 360, 390, 768 y 1440 píxeles: sin desbordamiento horizontal y botón de lanzamiento con altura mínima de 44 píxeles.
-- Auditorías automáticas axe-core para reglas WCAG 2 A/AA y 2.1 AA, en el laboratorio y el modal de bienvenida.
+- Auditorías automáticas axe-core para reglas WCAG 2 A/AA y 2.1 AA, en el laboratorio, la bienvenida y el juego pausado.
 - Dependencias npm de producción: ninguna vulnerabilidad comunicada por `npm audit --omit=dev`. Las bibliotecas vendorizadas no forman parte del análisis npm; no se afirma que ese comando las audite.
 
 ## Límites de la validación

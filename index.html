@@ -4,15 +4,47 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#09141e">
-  <meta name="description" content="Explora la fisión nuclear en un laboratorio interactivo 3D y de realidad aumentada. Una experiencia gratuita de DescubreLab para aprender experimentando.">
-  <title>DescubreLab AR · Fisión nuclear</title>
+  <meta name="description" content="Convierte tu cámara en un juego de realidad aumentada. Apunta a los núcleos que se acercan y dispara neutrones para descubrir la fisión nuclear.">
+  <title>DescubreLab AR · Misión Fisión</title>
   <link rel="icon" href="assets/images/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/readability.css">
+  <link rel="stylesheet" href="css/game.css?v=2.0.0">
   <script defer src="assets/vendor/aframe-1.6.0.min.js"></script>
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=2.0.0"></script>
 </head>
-<body>
+<body class="home-view">
+  <main id="game-home" class="game-home" aria-labelledby="home-title">
+    <div class="home-top"><a class="home-brand" href="./"><img src="assets/images/icon.svg" width="38" height="38" alt=""><span>DescubreLab<small>¿Hay química entre nosotros?</small></span></a><span class="home-ar-badge">REALIDAD AUMENTADA</span></div>
+    <div class="home-content">
+      <div class="home-copy"><span class="home-eyebrow">LA CIENCIA ENTRA EN TU ESPACIO</span><h1 id="home-title">Apunta.<br>Dispara.<br><em>Descubre.</em></h1><p>Tu cámara es el escenario. Los núcleos vienen hacia ti: encuádralos en la mira y lanza neutrones.</p>
+        <div class="home-play"><button id="play-ar" class="play-ar"><svg><use href="#i-camera"/></svg>Jugar en AR</button><button id="play-3d" class="play-3d">Probar sin cámara</button></div>
+        <p class="home-privacy">Permiso de cámara al empezar · Sin grabaciones ni cuentas</p>
+      </div>
+      <div class="home-art" aria-hidden="true"><div class="home-orbit orbit-a"></div><div class="home-orbit orbit-b"></div><div class="home-atom">
+        <i style="--x:-48px;--y:-58px;--c:0"></i><i style="--x:5px;--y:-70px;--c:1"></i><i style="--x:55px;--y:-45px;--c:0"></i><i style="--x:-76px;--y:-10px;--c:1"></i><i style="--x:-25px;--y:-16px;--c:0"></i><i style="--x:28px;--y:-11px;--c:1"></i><i style="--x:78px;--y:4px;--c:0"></i><i style="--x:-62px;--y:40px;--c:0"></i><i style="--x:-9px;--y:43px;--c:1"></i><i style="--x:44px;--y:45px;--c:0"></i><i style="--x:-30px;--y:83px;--c:0"></i><i style="--x:24px;--y:84px;--c:1"></i>
+      </div><div class="home-art-reticle"></div><span class="home-art-label">OBJETIVO DETECTADO<small>Un neutrón puede cambiarlo todo.</small></span></div>
+    </div>
+    <div class="home-bottom"><button id="begin">Entrar al laboratorio</button><button id="home-help">Cómo se juega</button><span>Fisión nuclear · Modelo educativo simplificado</span></div>
+  </main>
+  <main id="game" class="game-shell" aria-label="Juego de fisión en realidad aumentada" hidden>
+    <video id="game-video" autoplay muted playsinline hidden aria-hidden="true"></video>
+    <div id="game-scene" class="game-scene"></div>
+    <div class="game-vignette" aria-hidden="true"></div>
+    <div class="game-hud">
+      <div class="game-topbar"><div class="game-wordmark"><img src="assets/images/icon.svg" width="30" height="30" alt=""><span>DescubreLab<small id="game-mode-label">AR · CÁMARA</small></span></div><div class="game-top-actions"><button id="game-help" class="game-icon" aria-label="Cómo jugar"><svg><use href="#i-help"/></svg></button><button id="game-pause" class="game-icon" aria-label="Pausar juego"><svg><use href="#i-pause"/></svg></button><button id="game-exit" class="game-icon" aria-label="Salir del juego"><svg><use href="#i-close"/></svg></button></div></div>
+      <div class="game-stats"><div><span>ENERGÍA SIMBÓLICA</span><strong id="game-score">0</strong><small>PUNTOS</small></div><div><span>FISIONES</span><strong><b id="game-hits">0</b><small> / 10</small></strong></div><div class="game-small-stat"><span>ESCAPADOS</span><strong id="game-escaped">0</strong></div><div class="game-small-stat"><span>DISPAROS</span><strong id="game-shots">0</strong></div></div>
+      <div class="game-round-bar"><span>MISIÓN FISIÓN</span><div><i id="game-progress"></i></div><span id="game-wave">0 / 10</span></div>
+      <div id="game-reticle" class="game-reticle" aria-hidden="true"><span></span><i></i><b>+</b></div>
+      <div class="game-lower"><p id="game-feedback" class="game-feedback" role="status">Los núcleos se acercan. Apunta y dispara.</p><span id="game-aim-method" class="game-aim-method">Mueve el móvil o arrastra para apuntar</span></div>
+      <div class="game-bottom"><div class="game-utility"><button id="game-fullscreen" class="game-icon" aria-label="Pantalla completa del juego"><svg><use href="#i-fullscreen"/></svg></button><button id="game-recenter" class="game-icon" aria-label="Centrar la mira"><svg><use href="#i-target"/></svg></button><button id="game-sound" class="game-icon" aria-label="Activar sonidos del juego" aria-pressed="false"><svg><use href="#i-sound"/></svg></button><button id="game-chain" class="game-icon" aria-label="Activar reacción en cadena en el juego" aria-pressed="false"><svg><use href="#i-chain"/></svg></button><span class="game-model-note">Sin escala real<br>Neutrones y energía simbólicos</span></div><button id="game-fire" class="game-fire" aria-label="Disparar neutrón" disabled><span class="fire-center"><svg><use href="#i-target"/></svg><strong>DISPARAR</strong><small>NEUTRÓN</small></span></button></div>
+    </div>
+    <div id="game-loading" class="game-overlay" hidden><div class="game-card"><span class="game-card-eyebrow">PREPARANDO TU ESPACIO</span><h2>Enciende tu curiosidad.</h2><p>Permite el acceso a la cámara para empezar.</p><button id="game-loading-cancel" class="game-secondary">Volver al inicio</button></div></div>
+    <div id="game-paused" class="game-overlay" hidden><div class="game-card"><span class="game-card-eyebrow">TIEMPO DETENIDO</span><h2>Un respiro<br>para observar.</h2><p>Los núcleos esperan. La cámara sigue abierta.</p><button id="game-resume" class="game-primary">Seguir jugando</button><button id="game-retry" class="game-secondary">Reiniciar misión</button><button id="game-lab" class="game-secondary">Abrir laboratorio didáctico</button></div></div>
+    <div id="game-error" class="game-overlay" hidden><div class="game-card"><span class="game-card-eyebrow">PODEMOS SEGUIR EXPLORANDO</span><h2>Necesitamos<br>otro intento.</h2><p id="game-error-message" role="alert"></p><button id="game-error-3d" class="game-primary">Jugar sin cámara</button><button id="game-error-home" class="game-secondary">Volver al inicio</button></div></div>
+    <div id="game-results" class="game-overlay" hidden><div class="game-card"><span class="game-card-eyebrow">MISIÓN COMPLETADA</span><h2>La misión termina.<br>La ciencia continúa.</h2><strong id="game-result-score" class="game-result-score">0</strong><span class="game-result-unit">PUNTOS DE ENERGÍA SIMBÓLICA</span><p id="game-result-summary"></p><p class="game-learning">Al absorber un neutrón, ciertos núcleos pueden dividirse en fragmentos y liberar energía y nuevos neutrones.</p><button id="game-play-again" class="game-primary">Volver a jugar</button><button id="game-evaluate" class="game-secondary">Poner a prueba lo aprendido</button></div></div>
+  </main>
+  <dialog id="game-help-dialog" class="game-help-dialog" aria-labelledby="game-help-title"><button id="game-help-close" class="dialog-close icon-button" aria-label="Cerrar ayuda del juego"><svg><use href="#i-close"/></svg></button><span class="modal-eyebrow">TU CÁMARA, TU ESCENARIO</span><h2 id="game-help-title">Apunta al núcleo.<br>Dispara un neutrón.</h2><ol class="instruction-list"><li>Elige <strong>«Jugar en AR»</strong> y permite la cámara. Si se solicita, permite el movimiento para apuntar girando el móvil.</li><li>Los núcleos aparecen delante de ti y se acercan. Puedes mover el móvil o <strong>arrastrar con el dedo</strong> para alinearlos con la mira.</li><li>Cuando la mira se ilumine, pulsa <strong>«DISPARAR»</strong>. Verás el neutrón, la fragmentación y los neutrones liberados.</li><li>Completa la misión de diez núcleos. Activa el botón de cadena para conectar hasta dos núcleos adicionales en una secuencia didáctica.</li><li>Usa pausa, centrar mira y pantalla completa. En ordenador también puedes disparar con Espacio.</li></ol><p>El juego AR superpone modelos 3D sobre la cámara y usa orientación cuando está disponible. No detecta superficies ni mide tu posición. Para colocar un núcleo sobre una mesa con HIRO, abre el laboratorio didáctico.</p><p class="modal-note">Tamaños, velocidad, puntos y fragmentación son simbólicos. Las imágenes de cámara no se almacenan ni se transmiten. La pantalla completa depende del navegador; la vista de juego ocupa siempre toda el área disponible.</p></dialog>
   <a class="skip-link" href="#launch">Ir al experimento</a>
   <header class="header">
     <a class="brand" href="./" aria-label="DescubreLab, inicio">
@@ -21,6 +53,7 @@
       <span class="brand-ar">AR</span>
     </a>
     <div class="header-actions">
+      <button id="lab-play-ar" class="lab-play-ar"><svg><use href="#i-camera"/></svg>Jugar en AR</button>
       <span class="education-tag">CIENCIA QUE PUEDES EXPLORAR</span>
       <button class="text-button" id="help" aria-label="Cómo funciona" title="Cómo funciona"><span>Cómo funciona</span><svg><use href="#i-help"/></svg></button>
       <button class="icon-button" id="science" aria-label="Información científica" title="Información científica"><svg><use href="#i-info"/></svg></button>
@@ -79,6 +112,7 @@
     <symbol id="i-neutron" viewBox="0 0 24 24"><circle cx="16" cy="12" r="5"/><path d="M2 7h5M1 12h7m-6 5h5"/></symbol>
     <symbol id="i-drag" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5M3 12h18"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></symbol>
   </svg>
 </body>
 </html>

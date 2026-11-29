@@ -3,6 +3,7 @@ import { ARClient } from './ar-client.js';
 import { LabAudio } from './audio.js';
 import { Quiz } from './quiz.js';
 import { observations, scienceHTML } from './education.js';
+import { GameController } from './game.js';
 
 const $ = selector => document.querySelector(selector);
 const audio = new LabAudio();
@@ -167,6 +168,7 @@ $('#fullscreen').onclick = async () => {
 document.addEventListener('fullscreenchange', () => $('#fullscreen').setAttribute('aria-label', document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa'));
 document.querySelectorAll('[data-mode]').forEach(el => { el.onclick = () => changeMode(el.dataset.mode); });
 document.addEventListener('keydown', e => {
+  if (!document.body.classList.contains('lab-view')) return;
   if (e.code !== 'Space' || e.repeat || modal.open || mode === 'quiz') return;
   if (/^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
   e.preventDefault(); launch();
@@ -187,5 +189,18 @@ try {
   $('#launch').disabled = true; $('#camera').disabled = true; $('#pause').disabled = true; $('#reset').disabled = true;
 }
 
-showModal(`<span class="modal-eyebrow"><svg><use href="#i-atom"/></svg> BIENVENIDO A DESCUBRELAB AR</span><h2>Entra en el núcleo.<br>Despierta tu curiosidad.</h2><p>Descubre la fisión nuclear desde dentro. Lanza un neutrón, observa una transformación y sigue la pista de una reacción en cadena.</p><div class="welcome-tags"><span>Modelos 3D interactivos</span><span>Realidad aumentada</span><span>A tu ritmo</span></div><button class="launch-button" id="begin"><svg><use href="#i-neutron"/></svg>Entrar al laboratorio</button><p class="modal-note">Empieza sin cámara. Si eliges realidad aumentada, te pediremos permiso para activarla. Recomendado para Educación Secundaria.</p>`);
-$('#begin').onclick = () => { modal.close(); $('#launch').focus({ preventScroll: true }); };
+function showLaboratory(evaluate=false) {
+  game.setView('lab');
+  if(evaluate)changeMode('quiz');
+  else if(mode==='quiz')changeMode('single');
+  if(lab){lab.active=mode!=='quiz';lab.resize();}
+  window.scrollTo(0,0);
+  if(!evaluate)$('#launch').focus({preventScroll:true});
+}
+const game=new GameController({
+  audio,onLab:()=>showLaboratory(),onQuiz:()=>showLaboratory(true),
+  onEnter:()=>{if(ar)stopAR();if(lab)lab.active=false;if(modal.open)modal.close();}
+});
+if(lab)lab.active=false;
+$('#begin').onclick=()=>showLaboratory();
+$('#lab-play-ar').onclick=()=>game.start(true);

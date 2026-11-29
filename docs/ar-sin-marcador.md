@@ -1,6 +1,10 @@
 # Alternativas gratuitas de AR sin marcador
 
-Revisión: 29 de noviembre de 2026. La opción principal de este proyecto sigue siendo **HIRO con AR.js**.
+Revisión: 29 de noviembre de 2026. La versión 2 incorpora un juego AR de cámara y orientación sin marcador. El laboratorio conserva **HIRO con AR.js** para el anclaje a una referencia física.
+
+## Alcance del juego de cámara
+
+El juego superpone modelos 3D al vídeo y usa la orientación del dispositivo si está disponible. Los núcleos se acercan al observador y se alcanzan mediante una mira. No reconoce superficies ni estima la posición del teléfono: no es seguimiento espacial con hit-test. El control táctil permite seguir jugando si los sensores están ausentes o denegados.
 
 ## WebXR con hit-test
 
@@ -18,7 +22,7 @@ Los visores nativos pueden colocar modelos en el espacio en ciertos dispositivos
 
 ## Decisión
 
-HIRO para la AR interactiva y modo 3D como alternativa estable. Una futura ampliación WebXR debe conservar ambos caminos y probarse en dispositivos físicos antes de anunciar compatibilidad.
+Juego de cámara y orientación como entrada principal; HIRO para el anclaje del laboratorio y 3D como alternativa estable. Una futura ampliación WebXR debe conservar estos caminos y probarse en dispositivos físicos antes de anunciar compatibilidad.
 
 Fuentes primarias:
 

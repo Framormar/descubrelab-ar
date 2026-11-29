@@ -58,7 +58,7 @@ test('Geometrías compartidas, fragmentos separados, movimiento reducido y liber
   expect(result).toEqual({ shared:true, separated:true, fixedRotation:true, frozen:true, reused:true, released:1, children:0 });
 });
 
-test('Sin WebGL: error claro y evaluación disponible; modal accesible', async ({ page }) => {
+test('Sin WebGL: error claro y evaluación disponible; inicio accesible', async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function(type, ...args) { return /webgl/.test(type) ? null : original.call(this, type, ...args); };

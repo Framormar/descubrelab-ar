@@ -1,6 +1,6 @@
 # DescubreLab AR · Fisión nuclear
 
-**¿Hay química entre nosotros?** Un laboratorio educativo gratuito para Educación Secundaria con fisión nuclear 3D, realidad aumentada con HIRO, reacción en cadena guiada y evaluación interactiva.
+**¿Hay química entre nosotros?** Juego educativo de realidad aumentada para Educación Secundaria: tu cámara es el escenario, los núcleos se acercan y disparas neutrones con un botón. Incluye también laboratorio 3D/HIRO, reacción en cadena guiada y evaluación interactiva.
 
 **Actividad:** <https://framormar.github.io/descubrelab-ar/>
 
@@ -9,6 +9,20 @@
 **Guía de aula y Google Sites:** <https://framormar.github.io/descubrelab-ar/docs/guia-aula.html>
 
 ## Funcionalidades
+
+### Juego AR · Misión Fisión (versión 2)
+
+- **Jugar en AR** es la acción principal de la bienvenida. El permiso de cámara solo se solicita al pulsarla.
+- Cámara a toda la vista y modelos 3D que aparecen delante del jugador y se acercan durante una misión de diez núcleos.
+- Mira con indicador de objetivo, botón táctil de disparo, neutrón visible, impactos, fallos, fragmentación, puntuación simbólica y resultados.
+- Orientación del móvil si el navegador concede permiso; arrastre con dedo o ratón como control alternativo. Botón para centrar la mira.
+- Pausa, reinicio, sonidos opcionales, cadena didáctica opcional (hasta dos núcleos adicionales por impacto) y acceso al cuestionario al terminar.
+- Vista fija de juego de `100dvh`, adaptada a vertical y horizontal, con controles superpuestos y zonas seguras. Solicita pantalla completa desde la acción de inicio; si el navegador no la permite, ocupa toda el área disponible.
+- Entrenamiento 3D con la misma mecánica sin cámara. Se detienen todas las pistas de cámara al salir, incluso si un permiso pendiente se acepta después de cancelar.
+
+La AR del juego combina vídeo de cámara con modelos 3D y orientación (cuando está disponible). **No detecta superficies ni mide desplazamientos en el espacio.** No necesita HIRO. El laboratorio con marcador sigue disponible para fijar un modelo a una mesa.
+
+### Laboratorio y evaluación
 
 - Núcleos propios con protones rojos y neutrones azules; esferas instanciadas y fragmentación animada.
 - Fisión individual y secuencia predefinida de siete núcleos en tres etapas.
@@ -47,7 +61,7 @@ npm run test:browser
 npm run build
 ```
 
-Las pruebas de navegador comprueban la escena, secuencias, pausa, reinicio, evaluación, errores de cámara, enlaces, tamaños de pantalla y reglas automáticas de accesibilidad. En Chromium se prueba el detector real de HIRO con vídeo sintético. Esto **no acredita** pruebas con cámaras físicas, Safari en iPhone ni Chrome en Android. Ver resultados y límites en [docs/validacion.md](docs/validacion.md).
+Las pruebas de navegador comprueban juego y laboratorio: disparos con impacto/fallo, oleadas, pausa, reinicio, resultados, evaluación, cámara denegada, enlaces, tamaños de pantalla y reglas automáticas de accesibilidad. En Chromium se prueban cámara y orientación sintéticas del juego y el detector real de HIRO del laboratorio. Esto **no acredita** pruebas con cámaras físicas, giroscopios reales, Safari en iPhone ni Chrome en Android. Ver resultados y límites en [docs/validacion.md](docs/validacion.md).
 
 `npm run assets` regenera el QR para la dirección pública prevista. Los PNG/SVG resultantes están versionados; no se regenera nada durante la carga de la actividad.
 
@@ -65,9 +79,9 @@ El acceso a cámara en un iframe depende de los permisos de todos sus marcos sup
 
 ## Compatibilidad y límites
 
-3D requiere WebGL. AR requiere HTTPS, cámara, permiso y detección del marcador; usa iluminación uniforme y mantén visible el borde entero. La pantalla completa depende del navegador. La compatibilidad objetivo incluye Android, iOS y escritorio, pero debe comprobarse en los dispositivos concretos del aula. La vista 3D está disponible si la AR no lo está.
+3D requiere WebGL. El juego AR requiere HTTPS, cámara y permiso. El control por movimiento requiere además sensores y, en ciertos navegadores, otro permiso iniciado con una pulsación. Siempre se puede apuntar arrastrando. El laboratorio AR añade el requisito de detectar HIRO con su borde completo visible. La pantalla completa depende del navegador: la vista inmersiva CSS no puede ocultar por sí sola las barras de Safari o Chrome. La compatibilidad objetivo incluye Android, iOS y escritorio, pero debe comprobarse en los dispositivos concretos del aula.
 
-No se incluye AR sin marcador: WebXR/hit-test es una ampliación posible con compatibilidad limitada. Ver [investigación y decisión](docs/ar-sin-marcador.md). La integración dentro de una página real de Google Sites debe verificarse tras insertar la actividad.
+No se incluye AR de superficies con WebXR/hit-test. El juego de cámara y orientación puede usarse sin marcador; no equivale a seguimiento espacial de superficies. Ver [investigación y decisión](docs/ar-sin-marcador.md). La integración dentro de una página real de Google Sites debe verificarse tras insertar la actividad.
 
 ## Organización y licencias
 

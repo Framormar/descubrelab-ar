@@ -1,4 +1,4 @@
-// Both renderers use the SAME Three.js bundled inside our pinned A-Frame build.
+// All views reuse the Three.js bundled inside our pinned A-Frame build.
 export class Nucleus {
   constructor(THREE, geometry, materials, position, scale = 1) {
     this.THREE = THREE;

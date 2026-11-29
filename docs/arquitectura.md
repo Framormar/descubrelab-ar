@@ -16,8 +16,21 @@ Sitio estático sin backend, cuentas, analítica, APIs de pago ni claves. `npm r
 | `js/education.js` | Explicaciones y banco de preguntas |
 | `js/quiz.js` | Evaluación, correcciones y resultado en memoria |
 | `js/audio.js` | Síntesis local de sonidos, desactivados inicialmente |
+| `js/game-model.js` | Oleadas, recarga, puntuación, pausa y misión acotada a diez núcleos |
+| `js/game-scene.js` | Núcleos que se acercan, mira, proyectiles, impactos, orientación y recursos GPU |
+| `js/game.js` | Cámara del juego, controles, pantalla completa, ayuda, resultados y cancelación |
 
-## Un motor, dos vistas
+## Juego AR principal
+
+La versión 2 abre con «Jugar en AR». Usa vídeo de cámara y un renderizador Three.js transparente en una vista fija de pantalla completa disponible (`100dvh`). Los objetivos se generan delante de la orientación actual y se acercan al observador. El disparo usa el eje central de la cámara para comprobar si alcanza un núcleo; el neutrón viaja visualmente antes de la fragmentación. La velocidad, distancias, puntos y distribución son decisiones de videojuego, sin significado físico.
+
+La orientación se solicita desde una pulsación donde el navegador lo requiere. Se calibra la rotación inicial y se corrige la orientación de pantalla. El arrastre funciona como alternativa y como ajuste adicional. El juego no usa el vídeo para reconocer superficies, no hace seguimiento de posición y no debe presentarse como WebXR de seis grados de libertad. El modo HIRO conserva su función de anclaje en el laboratorio.
+
+Se solicita pantalla completa dentro de la acción del usuario. La denegación no impide jugar: el contenedor sigue ocupando el área disponible en vertical u horizontal. Los controles respetan los márgenes seguros. Pausar o abrir ayuda detiene la oleada y vuelve inertes los controles del fondo. Las pestañas ocultas exigen reanudar manualmente.
+
+La cámara se detiene en salida, error o `pagehide`. Cada inicio tiene un identificador de sesión: si una petición de cámara se resuelve después de cancelar, las nuevas pistas se cierran inmediatamente. El renderizador y el contexto WebGL se liberan al salir, junto con los eventos de orientación y arrastre.
+
+## Laboratorio: un motor, dos vistas
 
 La versión de Three.js que incluye A-Frame se reutiliza en ambos modos: no se carga una segunda versión. El modo 3D usa directamente ese motor y no crea una cámara web. El modo AR se inicia por acción del usuario dentro de `ar.html`, un iframe del mismo origen con `allow="camera; fullscreen"`.
 

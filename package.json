@@ -1,12 +1,12 @@
 {
   "name": "descubrelab-ar",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "Laboratorio educativo de fisión nuclear en 3D y realidad aumentada",
   "scripts": {
     "dev": "node scripts/serve.mjs",
-    "test": "node --test tests/model.test.js",
+    "test": "node --test tests/model.test.js tests/game.test.js",
     "test:browser": "playwright test",
     "assets": "node scripts/generate-assets.mjs",
     "check": "node scripts/check.mjs",
